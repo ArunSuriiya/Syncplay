@@ -10,127 +10,132 @@
     <!-- Top Left: Avatars & Joined Info -->
     <!-- Avatars Container Removed -->
 
-    <!-- Top Center: Video Title -->
+    <!-- Top Left: Video Title -->
     <TextView
         android:id="@+id/customVideoTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Video Title..."
         android:textColor="#FFFFFF"
-        android:textSize="16sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:singleLine="true"
         android:ellipsize="end"
-        android:gravity="center"
         android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
         android:layout_marginTop="16dp"
         app:layout_constraintEnd_toStartOf="@+id/topIconsContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Top Right: Action Icons -->
+    <!-- Top Right: Info/More Icons -->
     <LinearLayout
         android:id="@+id/topIconsContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:id="@+id/customVolumeSyncButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_sync"
-            android:padding="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="#88FFFFFF" />
-
-        <ImageView
             android:id="@+id/customAudioButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:src="@drawable/ic_music_note"
-            android:padding="4dp"
+            android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="#FFFFFF" />
 
         <ImageView
             android:id="@+id/customSubtitleButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
             android:src="@drawable/ic_cc"
-            android:padding="4dp"
+            android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="#FFFFFF" />
-
-        <ImageView
-            android:id="@+id/customOrientationButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
-            android:src="@drawable/ic_screen_rotation"
-            android:padding="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="#FFFFFF" />
-
-        <ImageView
-            android:id="@+id/customAspectRatioButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
-            android:src="@drawable/ic_aspect_ratio"
-            android:padding="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="#FFFFFF" />
-
 
         <ImageView
             android:id="@+id/customMoreOptionsButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
             android:src="@drawable/ic_more_vert"
-            android:padding="4dp"
+            android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="#FFFFFF" />
     </LinearLayout>
 
-    <!-- Custom Emoji Button (Left Side) -->
-    <ImageView
-        android:id="@+id/customEmojiButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:src="@drawable/ic_emoji_smile"
-        android:background="@drawable/bg_folder_icon"
-        android:padding="8dp"
-        android:elevation="4dp"
-        android:layout_marginBottom="16dp"
-        android:layout_marginStart="16dp"
-        app:tint="#FFFFFF"
-        app:layout_constraintBottom_toTopOf="@+id/exo_progress"
-        app:layout_constraintStart_toStartOf="parent" />
+    <!-- Center Playback Controls (Modern Layout) -->
+    <LinearLayout
+        android:id="@+id/centerPlaybackControls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Comment/Chat Toggle Button -->
-    <ImageView
-        android:id="@+id/customCommentButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:src="@drawable/ic_send_custom"
-        android:background="@drawable/bg_folder_icon"
-        android:padding="8dp"
-        android:elevation="4dp"
-        android:layout_marginBottom="16dp"
-        android:layout_marginEnd="16dp"
-        app:tint="#FFFFFF"
+        <ImageButton
+            android:id="@id/exo_prev"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_skip_previous"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#FFFFFF" />
+
+        <ImageButton
+            android:id="@id/exo_play_pause"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:src="@drawable/ic_play_arrow"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#FFFFFF" />
+
+        <ImageButton
+            android:id="@id/exo_next"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_skip_next"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- Current Time (Above Progress) -->
+    <TextView
+        android:id="@id/exo_position"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp"
+        android:layout_marginStart="16dp"
         app:layout_constraintBottom_toTopOf="@+id/exo_progress"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="04:10" />
+
+    <!-- Total Time (Above Progress) -->
+    <TextView
+        android:id="@id/exo_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintBottom_toTopOf="@+id/exo_progress"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="18:00" />
 
     <!-- exo_progress -->
     <androidx.media3.ui.DefaultTimeBar
@@ -138,78 +143,95 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toTopOf="@+id/exo_position"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintBottom_toTopOf="@+id/bottomIconsContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:played_color="#FF5722"
-        app:scrubber_color="#FF5722"
+        app:played_color="#FF4400"
+        app:scrubber_color="#FF4400"
         app:unplayed_color="#44FFFFFF"
         app:buffered_color="#88FFFFFF" />
 
-    <!-- Current Time -->
-    <TextView
-        android:id="@id/exo_position"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:text="00:50" />
-
-    <!-- Total Time -->
-    <TextView
-        android:id="@id/exo_duration"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:text="03:20" />
-
-    <!-- Playback Controls -->
+    <!-- Bottom Secondary Icons Container -->
     <LinearLayout
+        android:id="@+id/bottomIconsContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
         android:layout_marginBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/exo_duration"
-        app:layout_constraintStart_toEndOf="@+id/exo_position">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <ImageButton
-            android:id="@id/exo_prev"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_skip_previous"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="#FFFFFF" />
-
-        <ImageButton
-            android:id="@id/exo_play_pause"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
-            android:src="@drawable/ic_play_arrow"
+        <ImageView
+            android:id="@+id/customVolumeSyncButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_volume_sync"
             android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="#FFFFFF" />
 
-        <ImageButton
-            android:id="@id/exo_next"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_skip_next"
+        <ImageView
+            android:id="@+id/customPlaybackSyncButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ic_playback_sync"
+            android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="#FFFFFF" />
 
+        <ImageView
+            android:id="@+id/customOrientationButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ic_screen_rotation"
+            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#FFFFFF" />
+
+        <ImageView
+            android:id="@+id/customAspectRatioButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ic_aspect_ratio"
+            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#FFFFFF" />
     </LinearLayout>
+
+    <!-- Custom Emoji Button (Bottom Left) -->
+    <ImageView
+        android:id="@+id/customEmojiButton"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_emoji_smile"
+        android:background="@drawable/bg_pill_dark"
+        android:padding="8dp"
+        android:elevation="4dp"
+        android:layout_marginBottom="16dp"
+        android:layout_marginStart="16dp"
+        app:tint="#FFFFFF"
+        app:layout_constraintBottom_toTopOf="@+id/exo_position"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Comment/Chat Toggle Button (Bottom Right) -->
+    <ImageView
+        android:id="@+id/customCommentButton"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_send_custom"
+        android:background="@drawable/bg_pill_dark"
+        android:padding="8dp"
+        android:elevation="4dp"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="16dp"
+        app:tint="#FFFFFF"
+        app:layout_constraintBottom_toTopOf="@+id/exo_position"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

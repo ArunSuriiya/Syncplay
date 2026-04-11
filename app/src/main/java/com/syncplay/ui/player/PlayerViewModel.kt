@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 class PlayerViewModel(
     application: Application
 ) : AndroidViewModel(application) {
@@ -41,6 +43,7 @@ class PlayerViewModel(
     private val VOLUME_THROTTLE_MS = 200L
     private var hasReceivedInitialInfo = false
     private var serverTimeOffset: Long = 0L
+    private var isOffsetSynced: Boolean = false
 
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
@@ -118,6 +121,15 @@ class PlayerViewModel(
                 viewModelScope.launch {
                     val initialPlayback = repository.getPlaybackEvent(roomId)
                     if (initialPlayback != null) {
+                        try {
+                            // Wait up to 3 seconds for UI to be ready
+                            withTimeout(3000) {
+                                _remotePlaybackEvents.subscriptionCount.first { it > 0 }
+                            }
+                        } catch (e: Exception) {
+                            // If it times out, we still emit; the collector will miss it 
+                            // but finishJoining() in Activity will handle unlocking.
+                        }
                         _remotePlaybackEvents.tryEmit(initialPlayback)
                     } else {
                         // If no playback event exists yet (empty room), unlock immediately
@@ -209,7 +221,11 @@ class PlayerViewModel(
                         currentVideoLabel = info.currentVideoLabel.orEmpty()
                         _uiState.update { it.copy(
                             driveFileId = info.currentDriveFileId,
-                            selectedVideoUri = android.net.Uri.parse("drive://${info.currentDriveFileId}"),
+                            // NOTE: selectedVideoUri is intentionally NOT set here.
+                            // It is set by onVideoSelected() only after the Drive stream is
+                            // fully authenticated and the ExoPlayer has loaded the media.
+                            // Setting it here early causes a race where applyRemotePlayback
+                            // thinks the player is ready but ExoPlayer is still IDLE.
                             selectedVideoLabel = currentVideoLabel,
                             syncStatus = "Cloud Video Ready"
                         ) }
@@ -253,6 +269,18 @@ class PlayerViewModel(
     fun toggleVolumeSync() {
         _uiState.update { it.copy(isVolumeSyncEnabled = !it.isVolumeSyncEnabled) }
         _toastEvents.tryEmit(if (uiState.value.isVolumeSyncEnabled) "Volume Sync: ON" else "Volume Sync: OFF")
+    }
+
+    fun forceSyncWithHost() {
+        viewModelScope.launch {
+            val event = repository.getPlaybackEvent(roomId)
+            if (event != null) {
+                _remotePlaybackEvents.tryEmit(event)
+                _toastEvents.tryEmit("Syncing with Host...")
+            } else {
+                _toastEvents.tryEmit("Could not find host timestamp")
+            }
+        }
     }
 
     fun sendVolumeSync(volumePct: Float) {
@@ -311,6 +339,7 @@ class PlayerViewModel(
         repository.observeServerTimeOffset()
             .onEach { offset ->
                 serverTimeOffset = offset
+                isOffsetSynced = true
             }
             .launchIn(viewModelScope)
     }

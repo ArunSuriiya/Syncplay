@@ -132,6 +132,7 @@ class PlayerActivity : AppCompatActivity() {
     private var isSeekingManual = false
     private var isHandlingRemotePlayback = false
     private var lastSeekSentTime = 0L
+    private var isVideoPreparing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -176,6 +177,14 @@ class PlayerActivity : AppCompatActivity() {
         if (!driveFileId.isNullOrEmpty()) {
             loadDriveVideo(driveFileId)
         }
+
+        // Failsafe: Ensure the room always unlocks after a timeout, even if sync/load fails
+        binding.root.postDelayed({
+            if (viewModel.uiState.value.isJoining) {
+                viewModel.finishJoining()
+                Log.d("SyncPlay", "Failsafe: Room unlocked after timeout")
+            }
+        }, 12000)
 
         // Handle Keyboard (IME) Insets to keep input above keyboard
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets: WindowInsetsCompat ->
@@ -426,6 +435,11 @@ class PlayerActivity : AppCompatActivity() {
         val customMoreOptionsButton = binding.playerView.findViewById<View>(R.id.customMoreOptionsButton)
         val customAspectRatioButton = binding.playerView.findViewById<View>(R.id.customAspectRatioButton)
         val customVolumeSyncButton = binding.playerView.findViewById<View>(R.id.customVolumeSyncButton)
+        val customPlaybackSyncButton = binding.playerView.findViewById<View>(R.id.customPlaybackSyncButton)
+
+        customPlaybackSyncButton?.setOnClickListener {
+            viewModel.forceSyncWithHost()
+        }
 
         customVolumeSyncButton?.setOnClickListener {
             viewModel.toggleVolumeSync()
@@ -782,12 +796,14 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun loadDriveVideo(fileId: String) {
+        isVideoPreparing = true
         val driveService = com.syncplay.data.remote.GoogleDriveService(this)
         val streamUrl = driveService.getStreamUrl(fileId)
 
         lifecycleScope.launch {
             val token = driveService.getAccessToken()
             if (token == null) {
+                isVideoPreparing = false
                 Toast.makeText(this@PlayerActivity, "Auth failed for Drive file", Toast.LENGTH_SHORT).show()
                 return@launch
             }
@@ -812,6 +828,7 @@ class PlayerActivity : AppCompatActivity() {
             exoPlayer.prepare()
             exoPlayer.playWhenReady = false // Stay paused until sync arrives
             
+            isVideoPreparing = false
             // Apply any sync event that arrived while Drive was loading
             pendingRemoteEvent?.let {
                 applyRemotePlayback(it)
@@ -828,6 +845,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun prepareVideo(uri: Uri) {
+        isVideoPreparing = true
         val label = resolveVideoName(uri)
         viewModel.onVideoSelected(uri, label)
 
@@ -836,6 +854,7 @@ class PlayerActivity : AppCompatActivity() {
         exoPlayer.prepare()
         exoPlayer.pause()
         
+        isVideoPreparing = false
         pendingRemoteEvent?.let {
             applyRemotePlayback(it)
             pendingRemoteEvent = null
@@ -849,9 +868,16 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun applyRemotePlayback(event: PlaybackEvent) {
-        if (viewModel.uiState.value.selectedVideoUri == null) {
+        val uri = viewModel.uiState.value.selectedVideoUri
+        
+        // Defer if: no file chosen (local), or the isVideoPreparing flag is explicitly set.
+        // We REMOVED the STATE_IDLE check here because it was blocking the first sync.
+        // ExoPlayer is robust enough to handle seekTo/play during its internal preparation.
+        if (uri == null || isVideoPreparing) {
             pendingRemoteEvent = event
-            Toast.makeText(this, "Pick the same video file to start syncing.", Toast.LENGTH_LONG).show()
+            if (uri == null) {
+                Toast.makeText(this, "Pick the same video file to start syncing.", Toast.LENGTH_LONG).show()
+            }
             return
         }
 
@@ -896,8 +922,15 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         when (event.action) {
-            Constants.ACTION_PLAY -> exoPlayer.play()
-            Constants.ACTION_PAUSE -> exoPlayer.pause()
+            Constants.ACTION_PLAY -> {
+                // Assert play directly to playWhenReady for robustness
+                exoPlayer.playWhenReady = true
+                exoPlayer.play()
+            }
+            Constants.ACTION_PAUSE -> {
+                exoPlayer.playWhenReady = false
+                exoPlayer.pause()
+            }
             Constants.ACTION_SEEK -> Unit
         }
         
