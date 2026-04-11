@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#105DFB</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#12B886</color>
+    <color name="background">#F4F7FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#182230</color>
+    <color name="player_background">#111827</color>
+    <color name="home_background">#060606</color>
+    <color name="home_accent">#FB5310</color>
+    <color name="home_muted">#A0A0A0</color>
+    <color name="home_card">#2B131313</color>
+    <color name="home_card_stroke">#4DFFFFFF</color>
+    <color name="home_join_text">#151515</color>
+</resources>

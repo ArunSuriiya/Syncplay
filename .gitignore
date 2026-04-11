@@ -1,0 +1,8 @@
+.gradle/
+/local.properties
+/build/
+/app/build/
+/app/google-services.json
+/captures/
+.idea/
+*.iml

@@ -1,0 +1,12 @@
+Initialized native services in: /Users/arun/.gradle/native
+Initialized jansi services in: /Users/arun/.gradle/native
+The client will now receive all logging from the daemon (pid: 71386). The daemon log file: /Users/arun/.gradle/daemon/7.3.1/daemon-71386.out.log
+Starting 7th build in daemon [uptime: 9 mins 53.845 secs, performance: 98%]
+Using 8 worker leases.
+Now considering [/Users/arun/Documents/code/syncplay] as hierarchies to watch
+Watching the file system is configured to be enabled if available
+File system watching is active
+Starting Build
+Kotlin DSL script compilation (Settings/TopLevel/stage1) is not up-to-date because:
+  Task has failed previously.
+Watched directory hierarchies: []

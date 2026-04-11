@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SyncPlay</string>
+    <string name="fgs_service_description">Coordinates video playback across devices for OTT platforms.</string>
+    <string name="fgs_special_use_rationale">This service displays a floating sync controller over other applications to help users manually synchronize playback timing.</string>
+    <string name="title_sync">Sync</string>
+    <string name="title_play">Play</string>
+    <string name="home_subtitle">watch the same local video with a remote friend and stay in sync with voice chat.</string>
+    <string name="create_room">Create Room</string>
+    <string name="join_room">Join Room</string>
+    <string name="or_join_room">or join an existing room</string>
+    <string name="room_id_hint">Enter Room ID</string>
+    <string name="home_tip_plain">both users should choose the same video file on their own device after entering the room</string>
+    <string name="home_tip_html">&lt;b&gt;&lt;font color=&quot;%1$s&quot;&gt;Tip:&lt;/font&gt;&lt;/b&gt; %2$s</string>
+    <string name="session_details">Session Details</string>
+    <string name="room_id_label">Room ID</string>
+    <string name="connection_status_label">Connection Status</string>
+    <string name="sync_status_label">Playback Sync</string>
+    <string name="video_label">Selected Video</string>
+    <string name="choose_video">Choose Video</string>
+    <string name="fullscreen">Fullscreen</string>
+    <string name="exit_fullscreen">Exit Fullscreen</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="audio_track">Audio Track</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="no_audio_tracks">No extra audio tracks found in this file.</string>
+    <string name="no_subtitle_tracks">No subtitle tracks found in this file.</string>
+    <string name="disable_subtitles">Off</string>
+    <string name="gesture_hint">Swipe left for brightness, swipe right for volume.</string>
+    <string name="dialog_audio_title">Choose Audio Track</string>
+    <string name="dialog_subtitle_title">Choose Subtitle Track</string>
+    <string name="track_unknown">Track %1$d</string>
+    <string name="chat_title">Room Chat</string>
+    <string name="message_hint">Type a message</string>
+    <string name="send_message">Send Message</string>
+    
+</resources>

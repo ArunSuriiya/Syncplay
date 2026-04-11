@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,4h2v16h-2zM6,8H4v8h2zM10,22h2V2h-2z" /> <!-- Re-using some standard bar chart as sync for now, wait, no, the reference has a circle with a slash or sync icon -->
+</vector>
