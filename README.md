@@ -1,5 +1,11 @@
 # SyncPlay
 
+## 🚀 Quick Download
+**Ready to test?** Download the latest release here:
+[**Download SyncPlay-v1.0-release.apk**](https://github.com/ArunSuriiya/Syncplay/raw/main/dist/SyncPlay-v1.0-release.apk)
+
+---
+
 SyncPlay is a beginner-friendly Android app built in Kotlin with:
 
 - Media3 ExoPlayer for local video playback

@@ -6,8 +6,6 @@
 /captures/
 .idea/
 *.iml
-*.apk
-dist/
 build/
 bin/
 gen/
