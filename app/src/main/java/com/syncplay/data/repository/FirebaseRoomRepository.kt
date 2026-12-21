@@ -19,18 +19,18 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 
-class FirebaseRoomRepository {
+class FirebaseRoomRepository : RoomRepository {
 
     private val database = FirebaseDatabase.getInstance(Constants.REALTIME_DATABASE_URL)
     private val root = database.reference
 
-    suspend fun getRoomInfo(roomId: String): RoomInfo? {
+    override suspend fun getRoomInfo(roomId: String): RoomInfo? {
         return withTimeout(5000) {
             root.child(Constants.ROOMS).child(roomId).child(Constants.ROOM_INFO).get().await().getValue<RoomInfo>()
         }
     }
 
-    suspend fun createRoom(roomId: String, hostId: String, roomType: String) {
+    override suspend fun createRoom(roomId: String, hostId: String, roomType: String) {
         withTimeout(5000) {
             val roomRef = root.child(Constants.ROOMS).child(roomId)
             val info = RoomInfo(
@@ -43,13 +43,13 @@ class FirebaseRoomRepository {
         }
     }
 
-    suspend fun updateRoomInfo(roomId: String, info: RoomInfo) {
+    override suspend fun updateRoomInfo(roomId: String, info: RoomInfo) {
         withTimeout(5000) {
             root.child(Constants.ROOMS).child(roomId).child(Constants.ROOM_INFO).setValue(info).await()
         }
     }
 
-    suspend fun joinRoom(roomId: String, participant: Participant) {
+    override suspend fun joinRoom(roomId: String, participant: Participant) {
         withTimeout(5000) {
             val participantRef = root.child(Constants.ROOMS)
                 .child(roomId)
@@ -61,7 +61,7 @@ class FirebaseRoomRepository {
         }
     }
 
-    suspend fun updateSpecificRoomVideo(roomId: String, fileId: String, videoLabel: String) {
+    override suspend fun updateSpecificRoomVideo(roomId: String, fileId: String, videoLabel: String) {
         val updates = mapOf(
             "currentDriveFileId" to fileId,
             "currentVideoLabel" to videoLabel
@@ -73,7 +73,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    suspend fun updateBufferingState(roomId: String, userId: String, isBuffering: Boolean) {
+    override suspend fun updateBufferingState(roomId: String, userId: String, isBuffering: Boolean) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.PARTICIPANTS)
@@ -83,7 +83,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    suspend fun updateReadyStatus(roomId: String, userId: String, isReady: Boolean) {
+    override suspend fun updateReadyStatus(roomId: String, userId: String, isReady: Boolean) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.PARTICIPANTS)
@@ -93,7 +93,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    suspend fun updateParticipantPosition(roomId: String, userId: String, positionMs: Long, isPlaying: Boolean, serverTimeOffset: Long) {
+    override suspend fun updateParticipantPosition(roomId: String, userId: String, positionMs: Long, isPlaying: Boolean, serverTimeOffset: Long) {
         val now = System.currentTimeMillis() + serverTimeOffset
         val updates = mapOf(
             "currentPosMs" to positionMs,
@@ -108,7 +108,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    suspend fun leaveRoom(roomId: String, userId: String) {
+    override suspend fun leaveRoom(roomId: String, userId: String) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.PARTICIPANTS)
@@ -117,7 +117,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    fun leaveRoomNow(roomId: String, userId: String) {
+    override fun leaveRoomNow(roomId: String, userId: String) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.PARTICIPANTS)
@@ -125,7 +125,7 @@ class FirebaseRoomRepository {
             .removeValue()
     }
 
-    fun observeParticipants(roomId: String): Flow<List<Participant>> = callbackFlow {
+    override fun observeParticipants(roomId: String): Flow<List<Participant>> = callbackFlow {
         val ref = root.child(Constants.ROOMS).child(roomId).child(Constants.PARTICIPANTS)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -143,7 +143,7 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    fun observePlayback(roomId: String): Flow<PlaybackEvent> = callbackFlow {
+    override fun observePlayback(roomId: String): Flow<PlaybackEvent> = callbackFlow {
         val ref = root.child(Constants.ROOMS).child(roomId).child(Constants.PLAYBACK)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -160,13 +160,13 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    suspend fun getPlaybackEvent(roomId: String): PlaybackEvent? {
+    override suspend fun getPlaybackEvent(roomId: String): PlaybackEvent? {
         return withTimeout(5000) {
             root.child(Constants.ROOMS).child(roomId).child(Constants.PLAYBACK).get().await().getValue<PlaybackEvent>()
         }
     }
 
-    suspend fun sendPlaybackAction(roomId: String, event: PlaybackEvent) {
+    override suspend fun sendPlaybackAction(roomId: String, event: PlaybackEvent) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.PLAYBACK)
@@ -174,7 +174,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    fun observeVolume(roomId: String): Flow<VolumeEvent> = callbackFlow {
+    override fun observeVolume(roomId: String): Flow<VolumeEvent> = callbackFlow {
         val ref = root.child(Constants.ROOMS).child(roomId).child(Constants.VOLUME)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -190,7 +190,7 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    suspend fun sendVolumeSync(roomId: String, event: VolumeEvent) {
+    override suspend fun sendVolumeSync(roomId: String, event: VolumeEvent) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.VOLUME)
@@ -198,7 +198,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    fun observeChatMessages(roomId: String): Flow<List<ChatMessage>> = callbackFlow {
+    override fun observeChatMessages(roomId: String): Flow<List<ChatMessage>> = callbackFlow {
         val ref = root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.CHAT)
@@ -220,7 +220,7 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    suspend fun sendChatMessage(roomId: String, message: ChatMessage) {
+    override suspend fun sendChatMessage(roomId: String, message: ChatMessage) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.CHAT)
@@ -230,7 +230,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    suspend fun sendSignal(roomId: String, targetUserId: String, payload: SignalPayload) {
+    override suspend fun sendSignal(roomId: String, targetUserId: String, payload: SignalPayload) {
         val signalRef = root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.SIGNALING)
@@ -240,7 +240,7 @@ class FirebaseRoomRepository {
         signalRef.setValue(payload).await()
     }
 
-    fun observeSignals(roomId: String, selfUserId: String): Flow<IncomingSignal> = callbackFlow {
+    override fun observeSignals(roomId: String, selfUserId: String): Flow<IncomingSignal> = callbackFlow {
         val ref = root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.SIGNALING)
@@ -270,7 +270,7 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    suspend fun deleteSignal(roomId: String, selfUserId: String, messageId: String) {
+    override suspend fun deleteSignal(roomId: String, selfUserId: String, messageId: String) {
         root.child(Constants.ROOMS)
             .child(roomId)
             .child(Constants.SIGNALING)
@@ -280,7 +280,7 @@ class FirebaseRoomRepository {
             .await()
     }
 
-    fun observeDatabaseConnection(): Flow<Boolean> = callbackFlow {
+    override fun observeDatabaseConnection(): Flow<Boolean> = callbackFlow {
         val ref = database.getReference(Constants.INFO_CONNECTED)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -296,7 +296,7 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    fun observeServerTimeOffset(): Flow<Long> = callbackFlow {
+    override fun observeServerTimeOffset(): Flow<Long> = callbackFlow {
         val ref = database.getReference(".info/serverTimeOffset")
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -311,23 +311,23 @@ class FirebaseRoomRepository {
         awaitClose { ref.removeEventListener(listener) }
     }
 
-    suspend fun deleteRoom(roomId: String) {
+    override suspend fun deleteRoom(roomId: String) {
         root.child(Constants.ROOMS).child(roomId).removeValue().await()
     }
 
-    suspend fun transferHost(roomId: String, newHostId: String) {
+    override suspend fun transferHost(roomId: String, newHostId: String) {
         root.child(Constants.ROOMS).child(roomId).child(Constants.ROOM_INFO)
             .child("hostId").setValue(newHostId).await()
         root.child(Constants.ROOMS).child(roomId).child(Constants.PARTICIPANTS)
             .child(newHostId).child("role").setValue(Constants.ROLE_HOST).await()
     }
 
-    suspend fun updateRoomHostId(roomId: String, hostId: String) {
+    override suspend fun updateRoomHostId(roomId: String, hostId: String) {
         root.child(Constants.ROOMS).child(roomId).child(Constants.ROOM_INFO)
             .child("hostId").setValue(hostId).await()
     }
 
-    fun observeRoomInfo(roomId: String): Flow<RoomInfo?> = callbackFlow {
+    override fun observeRoomInfo(roomId: String): Flow<RoomInfo?> = callbackFlow {
         val ref = root.child(Constants.ROOMS).child(roomId).child(Constants.ROOM_INFO)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {

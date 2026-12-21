@@ -119,10 +119,50 @@
 
 
             <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/modeToggleGroup"
+                android:id="@+id/connectionToggleGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
+                app:singleSelection="true"
+                app:checkedButton="@+id/onlineConnectionButton"
+                app:selectionRequired="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/onlineConnectionButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="Online Sync"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_sync"
+                    android:textAllCaps="false"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="@color/selector_toggle"
+                    app:strokeColor="@color/home_card_stroke"
+                    app:iconTint="@android:color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/offlineConnectionButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="Offline Local Sync"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_syncplay_logo"
+                    android:textAllCaps="false"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="@color/selector_toggle"
+                    app:strokeColor="@color/home_card_stroke"
+                    app:iconTint="@android:color/white" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/modeToggleGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 app:singleSelection="true"
                 app:checkedButton="@+id/localModeButton"
                 app:selectionRequired="true">
@@ -133,7 +173,7 @@
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
-                    android:text="Local Sync"
+                    android:text="Local"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_music_note"
                     android:textAllCaps="false"
@@ -148,7 +188,7 @@
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
-                    android:text="Drive Sync"
+                    android:text="Drive"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_sync"
                     android:textAllCaps="false"
@@ -163,7 +203,7 @@
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
-                    android:text="OTT Sync"
+                    android:text="OTT"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_play_arrow"
                     android:textAllCaps="false"
@@ -209,6 +249,7 @@
                 android:textSize="14sp" />
 
             <LinearLayout
+                android:id="@+id/joinRoomContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -248,6 +289,27 @@
                     app:backgroundTint="@android:color/white"
                     app:cornerRadius="12dp" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/scanNearbyButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Scan Nearby Devices"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                app:backgroundTint="@color/home_accent"
+                app:cornerRadius="13dp"
+                app:icon="@drawable/ic_sync"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconTint="@android:color/white"
+                android:visibility="gone" />
 
             <ProgressBar
                 android:id="@+id/progressBar"

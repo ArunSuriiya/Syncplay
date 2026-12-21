@@ -13,7 +13,7 @@ import android.widget.TextView
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.NotificationCompat
 import com.syncplay.R
-import com.syncplay.data.repository.FirebaseRoomRepository
+import com.syncplay.data.repository.RepositoryProvider
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import com.syncplay.util.Constants
@@ -27,7 +27,7 @@ class OttSyncService : Service() {
     private lateinit var floatingView: View
     private lateinit var params: WindowManager.LayoutParams
     
-    private val repository = FirebaseRoomRepository()
+    private val repository = RepositoryProvider.current
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
     
     private var roomId: String = ""

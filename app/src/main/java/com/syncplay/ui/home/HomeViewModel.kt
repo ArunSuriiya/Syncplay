@@ -2,7 +2,8 @@ package com.syncplay.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.syncplay.data.repository.FirebaseRoomRepository
+import com.syncplay.data.repository.RoomRepository
+import com.syncplay.data.repository.RepositoryProvider
 import com.syncplay.util.IdGenerator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.TimeoutCancellationException
 
 class HomeViewModel(
-    private val repository: FirebaseRoomRepository = FirebaseRoomRepository()
+    private val repository: RoomRepository = RepositoryProvider.current
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())

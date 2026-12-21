@@ -32,6 +32,47 @@ class MainActivity : AppCompatActivity() {
 
     private var selectedAvatarUri: String? = null
     private var isJoining = false
+    private var pendingOfflineAction: (() -> Unit)? = null
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val allGranted = permissions.entries.all { it.value }
+        if (allGranted) {
+            pendingOfflineAction?.invoke()
+        } else {
+            Toast.makeText(this, "Permissions required for offline sync", Toast.LENGTH_SHORT).show()
+        }
+        pendingOfflineAction = null
+    }
+
+    private fun checkNearbyPermissionsAndRun(action: () -> Unit) {
+        val requiredPermissions = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            arrayOf(
+                android.Manifest.permission.BLUETOOTH_SCAN,
+                android.Manifest.permission.BLUETOOTH_ADVERTISE,
+                android.Manifest.permission.BLUETOOTH_CONNECT,
+                android.Manifest.permission.NEARBY_WIFI_DEVICES,
+                android.Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        } else {
+            arrayOf(
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
+        
+        val missingPermissions = requiredPermissions.filter {
+            androidx.core.content.ContextCompat.checkSelfPermission(this, it) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        
+        if (missingPermissions.isEmpty()) {
+            action()
+        } else {
+            pendingOfflineAction = action
+            requestPermissionLauncher.launch(missingPermissions.toTypedArray())
+        }
+    }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,19 +155,61 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindClicks() {
+        binding.connectionToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                val isOffline = checkedId == R.id.offlineConnectionButton
+                binding.driveModeButton.visibility = if (isOffline) android.view.View.GONE else android.view.View.VISIBLE
+                binding.ottModeButton.visibility = if (isOffline) android.view.View.GONE else android.view.View.VISIBLE
+                if (isOffline) {
+                    binding.modeToggleGroup.check(R.id.localModeButton)
+                    binding.joinRoomContainer.visibility = android.view.View.GONE
+                    binding.scanNearbyButton.visibility = android.view.View.VISIBLE
+                } else {
+                    binding.joinRoomContainer.visibility = android.view.View.VISIBLE
+                    binding.scanNearbyButton.visibility = android.view.View.GONE
+                }
+            }
+        }
+
         binding.createRoomButton.setOnClickListener {
             val userId = saveProfile()
-            val isDriveMode = binding.modeToggleGroup.checkedButtonId == R.id.driveModeButton
-            val isOttMode = binding.modeToggleGroup.checkedButtonId == R.id.ottModeButton
+            val isOfflineMode = binding.connectionToggleGroup.checkedButtonId == R.id.offlineConnectionButton
+            val isDriveMode = !isOfflineMode && binding.modeToggleGroup.checkedButtonId == R.id.driveModeButton
+            val isOttMode = !isOfflineMode && binding.modeToggleGroup.checkedButtonId == R.id.ottModeButton
             
             val roomType = when {
                 isDriveMode -> Constants.ROOM_TYPE_DRIVE
                 isOttMode -> Constants.ROOM_TYPE_OTT
+                isOfflineMode -> Constants.ROOM_TYPE_OFFLINE
                 else -> Constants.ROOM_TYPE_LOCAL
             }
 
-            viewModel.createRoom(userId, roomType) { roomId ->
-                openPlayer(roomId = roomId, isHost = true, userId = userId, roomType = roomType)
+            if (isOfflineMode) {
+                checkNearbyPermissionsAndRun {
+                    // Quick hack for now: generate a local offline room ID
+                    val roomId = String.format("%06d", (0..999999).random())
+                    com.syncplay.data.repository.RepositoryProvider.current = com.syncplay.data.repository.NearbyRoomRepository(this@MainActivity)
+                    lifecycleScope.launch {
+                        com.syncplay.data.repository.RepositoryProvider.current.createRoom(roomId, userId, roomType)
+                        openPlayer(roomId = roomId, isHost = true, userId = userId, roomType = roomType)
+                    }
+                }
+            } else {
+                com.syncplay.data.repository.RepositoryProvider.switchToOnline()
+                viewModel.createRoom(userId, roomType) { roomId ->
+                    openPlayer(roomId = roomId, isHost = true, userId = userId, roomType = roomType)
+                }
+            }
+        }
+
+        binding.scanNearbyButton.setOnClickListener {
+            if (isJoining) return@setOnClickListener
+            val userId = saveProfile()
+            isJoining = true
+            checkNearbyPermissionsAndRun {
+                com.syncplay.data.repository.RepositoryProvider.current = com.syncplay.data.repository.NearbyRoomRepository(this@MainActivity)
+                showScannerBottomSheet(userId)
+                isJoining = false
             }
         }
 
@@ -134,6 +217,7 @@ class MainActivity : AppCompatActivity() {
             if (isJoining) return@setOnClickListener
             
             val userId = saveProfile()
+
             val roomInput = binding.roomIdInput.text.toString().trim().uppercase()
             
             // VALIDATION: Only letters OR only numbers
@@ -147,21 +231,30 @@ class MainActivity : AppCompatActivity() {
 
             if (roomInput.length == 6) {
                 isJoining = true
+                com.syncplay.data.repository.RepositoryProvider.switchToOnline()
                 viewModel.joinRoom(roomInput) { info ->
-                    // Callback continues here if success
-                    // 1. Sync the UI toggle
-                    // 1. Sync the UI toggle
                     when (info.roomType) {
-                        Constants.ROOM_TYPE_DRIVE -> binding.modeToggleGroup.check(R.id.driveModeButton)
-                        Constants.ROOM_TYPE_OTT -> binding.modeToggleGroup.check(R.id.ottModeButton)
-                        else -> binding.modeToggleGroup.check(R.id.localModeButton)
+                        Constants.ROOM_TYPE_DRIVE -> {
+                            binding.connectionToggleGroup.check(R.id.onlineConnectionButton)
+                            binding.modeToggleGroup.check(R.id.driveModeButton)
+                        }
+                        Constants.ROOM_TYPE_OTT -> {
+                            binding.connectionToggleGroup.check(R.id.onlineConnectionButton)
+                            binding.modeToggleGroup.check(R.id.ottModeButton)
+                        }
+                        Constants.ROOM_TYPE_OFFLINE -> {
+                            binding.connectionToggleGroup.check(R.id.offlineConnectionButton)
+                            binding.modeToggleGroup.check(R.id.localModeButton)
+                        }
+                        else -> {
+                            binding.connectionToggleGroup.check(R.id.onlineConnectionButton)
+                            binding.modeToggleGroup.check(R.id.localModeButton)
+                        }
                     }
 
-                    // 2. Smart routing
                     if (info.roomType == Constants.ROOM_TYPE_DRIVE) {
                         val name = binding.displayNameInput.text.toString()
                         if (!info.currentDriveFileId.isNullOrEmpty()) {
-                            // Video already selected -> Jump straight to player
                             val intent = Intent(this, com.syncplay.ui.player.PlayerActivity::class.java).apply {
                                 putExtra(Constants.EXTRA_ROOM_ID, info.roomId)
                                 putExtra(Constants.EXTRA_IS_HOST, false)
@@ -173,7 +266,6 @@ class MainActivity : AppCompatActivity() {
                             }
                             startActivity(intent)
                         } else {
-                            // No video selected -> Go to Drive picker to wait or select
                             val intent = Intent(this, com.syncplay.ui.drive.DrivePickerActivity::class.java).apply {
                                 putExtra(Constants.EXTRA_ROOM_ID, info.roomId)
                                 putExtra(Constants.EXTRA_IS_HOST, false)
@@ -185,10 +277,8 @@ class MainActivity : AppCompatActivity() {
                             startActivity(intent)
                         }
                     } else if (info.roomType == Constants.ROOM_TYPE_OTT) {
-                        // OTT room -> OTT selection
                         openPlayer(roomId = info.roomId, isHost = false, userId = userId, roomType = Constants.ROOM_TYPE_OTT)
                     } else {
-                        // Local room -> File picker
                         openPlayer(roomId = info.roomId, isHost = false, userId = userId, roomType = Constants.ROOM_TYPE_LOCAL)
                     }
                 }
@@ -216,6 +306,38 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun showScannerBottomSheet(userId: String) {
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.layout_nearby_scanner, null)
+        dialog.setContentView(view)
+
+        val recyclerView = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.devicesRecyclerView)
+        recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        val adapter = com.syncplay.ui.scanner.NearbyScannerAdapter { endpoint ->
+            dialog.dismiss()
+            val repo = com.syncplay.data.repository.RepositoryProvider.current as? com.syncplay.data.repository.NearbyRoomRepository
+            repo?.stopScanning()
+            // We use endpoint.id as the "roomId" to trigger the connection
+            openPlayer(roomId = endpoint.id, isHost = false, userId = userId, roomType = Constants.ROOM_TYPE_OFFLINE)
+        }
+        recyclerView.adapter = adapter
+
+        val repo = com.syncplay.data.repository.RepositoryProvider.current as? com.syncplay.data.repository.NearbyRoomRepository
+        
+        dialog.setOnDismissListener {
+            repo?.stopScanning()
+        }
+
+        lifecycleScope.launch {
+            repo?.discoveredEndpointsFlow?.collect { endpoints ->
+                adapter.submitList(endpoints)
+            }
+        }
+
+        repo?.startScanning()
+        dialog.show()
     }
 
     private fun openPlayer(roomId: String, isHost: Boolean, userId: String, roomType: String? = null) {
@@ -250,7 +372,7 @@ class MainActivity : AppCompatActivity() {
                     putExtra(Constants.EXTRA_USER_ID, userId)
                     putExtra(Constants.EXTRA_USER_NAME, name)
                     putExtra(Constants.EXTRA_PHOTO_URL, selectedAvatarUri)
-                    putExtra(Constants.EXTRA_ROOM_TYPE, Constants.ROOM_TYPE_LOCAL)
+                    putExtra(Constants.EXTRA_ROOM_TYPE, roomType ?: Constants.ROOM_TYPE_LOCAL)
                 }
             }
         }

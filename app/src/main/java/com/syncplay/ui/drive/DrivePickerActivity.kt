@@ -56,7 +56,7 @@ class DrivePickerActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                val repository = com.syncplay.data.repository.FirebaseRoomRepository()
+                val repository = com.syncplay.data.repository.RepositoryProvider.current
                 repository.observeRoomInfo(roomId).collect { info ->
                     if (info != null && !info.currentDriveFileId.isNullOrEmpty()) {
                         val intent = Intent(this@DrivePickerActivity, PlayerActivity::class.java).apply {
@@ -105,7 +105,7 @@ class DrivePickerActivity : AppCompatActivity() {
 
     private fun updateRoomVideo(file: com.syncplay.data.remote.GoogleDriveService.DriveFile) {
         lifecycleScope.launch {
-            val repository = com.syncplay.data.repository.FirebaseRoomRepository()
+            val repository = com.syncplay.data.repository.RepositoryProvider.current
             try {
                 repository.updateSpecificRoomVideo(roomId, file.id, file.name)
                 if (isUpdateMode) {

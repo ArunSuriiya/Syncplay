@@ -9,7 +9,7 @@ import com.syncplay.data.model.Participant
 import com.syncplay.data.model.PlaybackEvent
 import com.syncplay.data.model.SignalPayload
 import com.syncplay.data.model.VolumeEvent
-import com.syncplay.data.repository.FirebaseRoomRepository
+import com.syncplay.data.repository.RepositoryProvider
 import com.syncplay.util.Constants
 import com.syncplay.data.model.RoomInfo
 import com.syncplay.util.IdGenerator
@@ -31,7 +31,7 @@ class PlayerViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
-    private val repository = FirebaseRoomRepository()
+    private val repository = RepositoryProvider.current
 
     private var roomId: String = ""
     private var isHost: Boolean = false

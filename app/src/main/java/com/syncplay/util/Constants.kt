@@ -12,9 +12,10 @@ object Constants {
     const val EXTRA_ROOM_TYPE = "extra_room_type"
 
     // Room Types
-    const val ROOM_TYPE_LOCAL = "LOCAL"
-    const val ROOM_TYPE_DRIVE = "DRIVE"
-    const val ROOM_TYPE_OTT = "OTT"
+    const val ROOM_TYPE_LOCAL = "local"
+    const val ROOM_TYPE_DRIVE = "drive"
+    const val ROOM_TYPE_OTT = "ott"
+    const val ROOM_TYPE_OFFLINE = "offline"
 
     // OTT Platforms
     const val OTT_NETFLIX = "NETFLIX"
